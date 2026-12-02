@@ -14,7 +14,7 @@ class FileTokenStoreTest {
     Path tempDir;
 
     @Test
-    void storeAndLoadToken() {
+    void shouldStoreAndLoadToken() {
         var store = new FileTokenStore(tempDir.resolve("token.json"));
         var token = new StoredToken("abc123", Instant.now().plusSeconds(3600));
 
@@ -26,31 +26,26 @@ class FileTokenStoreTest {
     }
 
     @Test
-    void loadReturnsEmptyWhenNoFile() {
+    void shouldReturnEmptyWhenNoFile() {
         var store = new FileTokenStore(tempDir.resolve("nonexistent.json"));
         assertTrue(store.load().isEmpty());
     }
 
     @Test
-    void clearRemovesFile() {
+    void shouldClearToken() {
         var store = new FileTokenStore(tempDir.resolve("token.json"));
-        var token = new StoredToken("abc123", Instant.now().plusSeconds(3600));
-
-        store.store(token);
+        store.store(new StoredToken("abc123", Instant.now().plusSeconds(3600)));
         store.clear();
-
         assertTrue(store.load().isEmpty());
     }
 
     @Test
-    void storedTokenPreservesExpiry() {
+    void shouldPreserveExpiry() {
         var store = new FileTokenStore(tempDir.resolve("token.json"));
         var expiresAt = Instant.parse("2030-01-01T00:00:00Z");
-        var token = new StoredToken("token", expiresAt);
+        store.store(new StoredToken("token", expiresAt));
 
-        store.store(token);
         var loaded = store.load().orElseThrow();
-
         assertEquals(expiresAt, loaded.expiresAt());
     }
 }
